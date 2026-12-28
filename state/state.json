@@ -1,9 +1,14 @@
 {
  "announced": {
+  "last:https://www.museum.nl/nl/de-mesdag-collectie/tentoonstelling/whistler-verliefd-op-nederland": "2026-12-28",
   "last:https://www.museum.nl/nl/het-noordbrabants-museum/tentoonstelling/15-mysterien-van-de-rozenkrans": "2026-10-22",
+  "last:https://www.museum.nl/nl/kroller-muller-museum/tentoonstelling/van-gogh-al-onze-schilderijen": "2026-12-28",
+  "last:https://www.museum.nl/nl/museum-beelden-aan-zee/tentoonstelling/rui-chafes-x-alberto-giacometti-gris-vide-cris-iii": "2026-12-28",
   "last:https://www.museum.nl/nl/museum-more/tentoonstelling/charley-toorop-pyke-koch-alles-of-niets": "2026-10-22",
   "last:https://www.museum.nl/nl/rijksmuseum-amsterdam/tentoonstelling/carel-visser-in-de-rijksmuseumtuinen": "2026-10-22",
+  "last:https://www.museum.nl/nl/stedelijk-museum-kampen/tentoonstelling/avercamp-terug-in-kampen-de-17e-eeuw-door-de-ogen-van-hendrick-en-barent": "2026-12-28",
   "last:https://www.museum.nl/nl/stedelijk-museum-schiedam/tentoonstelling/yves-klein-en-zijn-kunstenaarsfamilie": "2026-10-22",
+  "last:https://www.museum.nl/nl/van-gogh-museum/tentoonstelling/whistler-dandy-en-dwarsdenker": "2026-12-28",
   "last:https://www.museum.nl/nl/van-gogh-village-nuenen/tentoonstelling/van-olielamp-naar-oled-licht-op-de-aardappeleters": "2026-10-22",
   "new:https://www.museum.nl/nl/chabot-museum/tentoonstelling/mensen-zoals-wij-nour-eddine-jarram-en-henk-chabot": "2026-10-22",
   "new:https://www.museum.nl/nl/huis-marseille-museum-voor-fotografie/tentoonstelling/adolphe-de-meyer-de-essentie-van-een-venetiaanse-droom": "2026-10-22",
@@ -14,12 +19,17 @@
    "date": "2026-10-22",
    "last": 5,
    "new": 3
+  },
+  {
+   "date": "2026-12-28",
+   "last": 5,
+   "new": 0
   }
  ],
  "known_chats": {
   "-1004340208501": "Delft News group (supergroup)"
  },
- "last_post_date": "2026-10-22",
+ "last_post_date": "2026-12-28",
  "tg_offset": 82520882,
  "version": 1
 }
