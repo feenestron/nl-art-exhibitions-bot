@@ -325,6 +325,36 @@ class ScheduleTest(unittest.TestCase):
             self.assertFalse(main_mod.due(cfg, st, datetime(2026, 10, 30, 9, 17, tzinfo=TZ))[0])  # через неделю
             self.assertTrue(main_mod.due(cfg, st, datetime(2026, 11, 6, 9, 17, tzinfo=TZ))[0])   # через две
             self.assertTrue(main_mod.due(cfg, st, datetime(2026, 11, 13, 10, 0, tzinfo=TZ))[0])  # пропущенный
+            # GitHub опоздал на 6 часов — публикуем всё равно
+            self.assertTrue(main_mod.due(cfg, st, datetime(2026, 11, 6, 15, 59, tzinfo=TZ))[0])
+            # запуск пришёл в субботу ночью — догоняем
+            self.assertTrue(main_mod.due(cfg, st, datetime(2026, 11, 7, 1, 27, tzinfo=TZ))[0])
+            # в пятницу до 9:00 — ждём
+            self.assertFalse(main_mod.due(cfg, st, datetime(2026, 11, 6, 8, 0, tzinfo=TZ))[0])
+            # после субботней публикации следующая — через две пятницы, ритм восстанавливается
+            st["last_post_date"] = "2026-11-07"
+            self.assertFalse(main_mod.due(cfg, st, datetime(2026, 11, 13, 10, 0, tzinfo=TZ))[0])
+            self.assertTrue(main_mod.due(cfg, st, datetime(2026, 11, 20, 15, 0, tzinfo=TZ))[0])
+
+    def test_overdue_alert(self):
+        FakeTelegram.sent = []
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = make_cfg(tmp, admin_chat_id="42")
+            st = state_mod.load(cfg.state_path)
+            st["last_post_date"] = "2026-10-23"
+            state_mod.save(cfg.state_path, st)
+            fixed_now = datetime(2026, 12, 25, 8, 0, tzinfo=TZ)  # пятница до 9:00, выпуск просрочен
+
+            class FixedDT(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return fixed_now
+
+            with mock.patch.object(main_mod, "datetime", FixedDT), \
+                    mock.patch.object(main_mod, "Telegram", FakeTelegram):
+                main_mod.cmd_post(cfg, mock.Mock(force=False, dry_run=False))
+            self.assertEqual(FakeTelegram.sent[0][0], "42")
+            self.assertIn("просрочен", FakeTelegram.sent[0][1])
 
 
 class FakeTelegram:

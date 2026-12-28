@@ -39,14 +39,16 @@ def due(cfg: Config, st: dict, now: datetime) -> tuple[bool, str]:
     last = date.fromisoformat(st["last_post_date"]) if st.get("last_post_date") else None
     if last == today:
         return False, "сегодня выпуск уже был"
-    if now.weekday() != cfg.post_weekday:
-        return False, "не день выпуска"
-    if not (cfg.post_hour <= now.hour < cfg.post_hour + 4):
-        return False, f"сейчас {now:%H:%M}, выпуск с {cfg.post_hour}:00"
-    # «-1»: запуск по cron может прийти на день раньше по UTC; неделя «через раз» —
-    # следующая пятница после выпуска даёт 7 дней и пропускается.
+    # GitHub запускает cron с опозданием на несколько часов (бывает — на следующий день),
+    # поэтому верхней границы по времени нет, а пропущенный выпуск догоняется в любой
+    # следующий запуск. В день выпуска — не раньше post_hour.
     if last and (today - last).days < cfg.interval_days - 1:
+        # «-1»: неделя «через раз» — следующая пятница после выпуска даёт 7 дней и пропускается.
         return False, f"прошлый выпуск {last}, следующий не раньше чем через {cfg.interval_days} дней"
+    if now.weekday() == cfg.post_weekday and now.hour < cfg.post_hour:
+        return False, f"сейчас {now:%H:%M}, выпуск с {cfg.post_hour}:00"
+    if not last and now.weekday() != cfg.post_weekday:
+        return False, "первый выпуск — в день выпуска"
     return True, ""
 
 
@@ -75,6 +77,17 @@ def cmd_post(cfg: Config, args) -> int:
         ok, why = due(cfg, st, now)
         if not ok:
             log.info("Пропускаю: %s", why)
+            last = date.fromisoformat(st["last_post_date"]) if st.get("last_post_date") else None
+            # Сторож: если выпуск давно просрочен, а бот всё равно пропускает — сказать об этом,
+            # а не молча «успешно» завершаться неделями.
+            if last and (now.date() - last).days > cfg.interval_days + 3 and cfg.admin_chat_id \
+                    and cfg.bot_token:
+                try:
+                    Telegram(cfg.bot_token).send_text(
+                        cfg.admin_chat_id, f"⚠️ Выпуск выставок просрочен: последний был {last:%d.%m}, "
+                                           f"запуск пропущен ({why}).")
+                except TelegramError as exc:
+                    log.warning("Не удалось написать админу: %s", exc)
             return 0
     if not args.dry_run:
         missing = [n for n, v in (("TELEGRAM_BOT_TOKEN", cfg.bot_token), ("CHAT_ID", cfg.chat_id),
