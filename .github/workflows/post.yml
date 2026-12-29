@@ -2,12 +2,12 @@ name: Post exhibitions
 
 on:
   schedule:
-    # Пятница 07:17–09:17 UTC (≈9:17 по Амстердаму) плюс резерв в субботу.
+    # Понедельник 07:17–09:17 UTC плюс резерв во вторник.
     # GitHub часто запускает cron на несколько часов позже или пропускает запуски,
-    # поэтому скрипт публикует в любой запуск после 9:00 в пятницу и догоняет
+    # поэтому скрипт публикует в любой запуск после 9:00 в понедельник и догоняет
     # пропущенный выпуск позже. Раз в две недели и не чаще раза в день — решает скрипт.
-    - cron: "17 7,8,9 * * 5"
-    - cron: "17 8 * * 6"
+    - cron: "17 7,8,9 * * 1"
+    - cron: "17 8 * * 2"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -48,7 +48,7 @@ jobs:
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
-          POST_WEEKDAY: ${{ vars.POST_WEEKDAY }}
+          POST_WEEKDAY: "0"
           POST_HOUR: ${{ vars.POST_HOUR }}
           INTERVAL_DAYS: ${{ vars.INTERVAL_DAYS }}
           PERIOD_DAYS: ${{ vars.PERIOD_DAYS }}
