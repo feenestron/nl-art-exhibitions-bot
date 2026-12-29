@@ -42,7 +42,7 @@ class Config:
             anthropic_key=_str("ANTHROPIC_API_KEY"),
             model=_str("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
             tz=ZoneInfo(_str("TIMEZONE", "Europe/Amsterdam")),
-            post_weekday=_int("POST_WEEKDAY", 4),
+            post_weekday=_int("POST_WEEKDAY", 0),
             post_hour=_int("POST_HOUR", 9),
             interval_days=_int("INTERVAL_DAYS", 14),
             period_days=_int("PERIOD_DAYS", 14),
